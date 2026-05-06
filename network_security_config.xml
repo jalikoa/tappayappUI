@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android Network Security Configuration
+  ========================================
+  Place this file at:
+    android/app/src/main/res/xml/network_security_config.xml
+
+  Reference it in android/app/src/main/AndroidManifest.xml:
+    <application
+      android:networkSecurityConfig="@xml/network_security_config"
+      ...>
+
+  What this does:
+  - Blocks all cleartext (HTTP) traffic globally
+  - Enforces HTTPS only for all domains
+  - Pins TLS certificates for api.tappay.app (prevents MITM attacks)
+  - Allows debug overrides only in debug builds
+-->
+<network-security-config>
+
+  <!-- Block all cleartext traffic everywhere -->
+  <base-config cleartextTrafficPermitted="false">
+    <trust-anchors>
+      <!-- Trust system CAs for all other domains -->
+      <certificates src="system" />
+    </trust-anchors>
+  </base-config>
+
+  <!-- Pin certificates for your API domain -->
+  <domain-config cleartextTrafficPermitted="false">
+    <domain includeSubdomains="true">api.tappay.app</domain>
+    <trust-anchors>
+      <certificates src="system" />
+    </trust-anchors>
+    <!--
+      Certificate Pinning (replace with your real SHA-256 pins):
+
+      How to get your pin:
+        openssl s_client -connect api.tappay.app:443 | \
+          openssl x509 -pubkey -noout | \
+          openssl pkey -pubin -outform der | \
+          openssl dgst -sha256 -binary | base64
+
+      Always include a backup pin in case you rotate your cert.
+    -->
+    <pin-set expiration="2027-01-01">
+      <!-- Primary certificate pin (replace with real value) -->
+      <pin digest="SHA-256">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</pin>
+      <!-- Backup certificate pin (replace with real value) -->
+      <pin digest="SHA-256">BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=</pin>
+    </pin-set>
+  </domain-config>
+
+  <!-- Allow debug builds to use localhost (dev server) -->
+  <debug-overrides>
+    <trust-anchors>
+      <certificates src="user" />
+    </trust-anchors>
+  </debug-overrides>
+
+</network-security-config>
